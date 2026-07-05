@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja" class="h-full bg-blue-100/60">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>うちのこんだて | 献立・残食材管理</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Outfit & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    body {
+      font-family: 'Outfit', 'Noto Sans JP', sans-serif;
+    }
+    /* カスタムスクロールバーや微細なアニメーション */
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col text-slate-800">
+
+  <!-- ヘッダー / ナビゲーション -->
+  <header class="sticky top-0 z-50 bg-blue-50/90 backdrop-blur-md border-b border-blue-200/50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- ロゴ -->
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-200">
+            <i data-lucide="utensils" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight text-blue-900 leading-none">うちのこんだて</h1>
+            <span class="text-xs text-blue-600 font-medium">Menu & Fridge Planner</span>
+          </div>
+        </div>
+
+        <!-- ナビゲーションタブ -->
+        <nav class="flex space-x-1 bg-blue-200/40 p-1 rounded-xl">
+          <button id="tab-input" onclick="switchTab('input')" class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 bg-white text-blue-600 shadow-sm">
+            <i data-lucide="pen-tool" class="w-4 h-4"></i>
+            <span>記録する</span>
+          </button>
+          <button id="tab-list" onclick="switchTab('list')" class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 text-blue-700 hover:text-blue-900">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+            <span>記録一覧</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- ================= 入力画面 ================= -->
+    <section id="view-input" class="fade-in space-y-6">
+      <div class="bg-blue-50 rounded-2xl border border-blue-200/60 shadow-sm p-6 sm:p-8">
+        <div class="border-b border-blue-200/50 pb-4 mb-6">
+          <h2 class="text-xl font-bold text-blue-900 flex items-center gap-2">
+            <i data-lucide="calendar-plus" class="text-blue-600 w-5 h-5"></i>
+            きょうの記録を追加
+          </h2>
+          <p class="text-sm text-blue-700 mt-1">献立や冷蔵庫の残り物、お買い物メモをスッキリ整理しましょう。</p>
+        </div>
+
+        <form id="menu-form" onsubmit="saveMenu(event)" class="space-y-6">
+          <!-- 1. 日付 (必須) -->
+          <div>
+            <label for="date" class="block text-sm font-semibold text-blue-800 mb-1.5 flex items-center gap-1.5">
+              日付 <span class="text-xs font-normal text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-100">必須</span>
+            </label>
+            <div class="relative">
+              <input type="date" id="date" required 
+                class="w-full rounded-xl border border-blue-200 bg-white focus:border-blue-500 focus:ring focus:ring-blue-200/50 transition-colors py-2.5 px-4 text-slate-900 font-medium shadow-inner">
+            </div>
+          </div>
+
+          <!-- 2. 夕食の献立 (任意) -->
+          <div>
+            <label for="dinner" class="block text-sm font-semibold text-blue-800 mb-1.5 flex items-center gap-1.5">
+              夕食の献立
+            </label>
+            <input type="text" id="dinner" placeholder="例：ハンバーグ、オニオンスープ、サラダ"
+              class="w-full rounded-xl border border-blue-200 bg-white focus:border-blue-500 focus:ring focus:ring-blue-200/50 transition-colors py-2.5 px-4 text-slate-900 shadow-inner">
+          </div>
+
+          <!-- 3. 残っている食材 (任意) -->
+          <div>
+            <label for="leftovers" class="block text-sm font-semibold text-blue-800 mb-1.5 flex items-center gap-1.5">
+              残っている食材
+            </label>
+            <textarea id="leftovers" rows="3" placeholder="例：キャベツ 1/4個、豚バラ肉 150g、豆腐 1丁"
+              class="w-full rounded-xl border border-blue-200 bg-white focus:border-blue-500 focus:ring focus:ring-blue-200/50 transition-colors py-2.5 px-4 text-slate-900 shadow-inner"></textarea>
+          </div>
+
+          <!-- 4. 追加の買い物リスト (任意) -->
+          <div>
+            <label for="shopping-list" class="block text-sm font-semibold text-blue-800 mb-1.5 flex items-center gap-1.5">
+              追加の買い物リスト
+            </label>
+            <textarea id="shopping-list" rows="3" placeholder="例：牛乳、たまご、カレールー"
+              class="w-full rounded-xl border border-blue-200 bg-white focus:border-blue-500 focus:ring focus:ring-blue-200/50 transition-colors py-2.5 px-4 text-slate-900 shadow-inner"></textarea>
+          </div>
+
+          <!-- 5. メモ (任意) -->
+          <div>
+            <label for="notes" class="block text-sm font-semibold text-blue-800 mb-1.5 flex items-center gap-1.5">
+              メモ
+            </label>
+            <textarea id="notes" rows="2" placeholder="例：明日はカレーにする予定！"
+              class="w-full rounded-xl border border-blue-200 bg-white focus:border-blue-500 focus:ring focus:ring-blue-200/50 transition-colors py-2.5 px-4 text-slate-900 shadow-inner"></textarea>
+          </div>
+
+          <!-- ボタン -->
+          <div class="pt-4">
+            <button type="submit" 
+              class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold shadow-md shadow-blue-100 hover:shadow-lg hover:shadow-blue-200/50 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2">
+              <i data-lucide="save" class="w-5 h-5"></i>
+              保存する
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= 一覧画面 ================= -->
+    <section id="view-list" class="fade-in hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-blue-950">記録一覧</h2>
+          <p class="text-sm text-blue-700 mt-0.5">これまで記録した日々の献立と食材リストです。</p>
+        </div>
+        <span id="record-count" class="px-3 py-1 bg-blue-200/70 text-blue-800 text-xs font-semibold rounded-full border border-blue-300/30">0 件の記録</span>
+      </div>
+
+      <!-- 履歴カードのコンテナ -->
+      <div id="records-container" class="space-y-4">
+        <!-- JSで動的にカードを挿入します -->
+      </div>
+
+      <!-- 空状態プレースホルダー -->
+      <div id="empty-state" class="hidden flex flex-col items-center justify-center py-16 px-4 bg-blue-50 rounded-2xl border border-blue-200/60 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-500 mb-4">
+          <i data-lucide="database-backup" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-lg font-bold text-blue-900">記録がまだありません</h3>
+        <p class="text-sm text-blue-700 mt-1 max-w-sm">「記録する」タブから、今日のごはんや冷蔵庫の食材を記録してみましょう！</p>
+        <button onclick="switchTab('input')" class="mt-5 px-5 py-2.5 bg-blue-500 text-white font-semibold rounded-xl text-sm hover:bg-blue-600 transition-colors flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          最初の記録を追加する
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-blue-50/90 border-t border-blue-200/50 py-6 text-center text-xs text-blue-600/80">
+    <p>&copy; 2026 うちのこんだて App. Built with Tailwind CSS & LocalStorage.</p>
+  </footer>
+
+  <!-- スクリプト -->
+  <script>
+    // ----------------------------------------------------------------
+    // 初期設定 & 状態管理
+    // ----------------------------------------------------------------
+    const STORAGE_KEY = 'uchino_kondate_records';
+
+    // 起動時に実行
+    document.addEventListener('DOMContentLoaded', () => {
+      // 日付の初期値を今日にする
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('date').value = today;
+      
+      // アイコンの初期化
+      lucide.createIcons();
+      
+      // 一覧のレンダリング
+      renderRecords();
+    });
+
+    // ----------------------------------------------------------------
+    // 画面（タブ）切り替え
+    // ----------------------------------------------------------------
+    function switchTab(tabName) {
+      const viewInput = document.getElementById('view-input');
+      const viewList = document.getElementById('view-list');
+      const btnInput = document.getElementById('tab-input');
+      const btnList = document.getElementById('tab-list');
+
+      if (tabName === 'input') {
+        viewInput.classList.remove('hidden');
+        viewList.classList.add('hidden');
+        
+        // タブボタンのアクティブスタイル適用
+        btnInput.className = "flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 bg-white text-blue-600 shadow-sm";
+        btnList.className = "flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 text-blue-700 hover:text-blue-900";
+      } else {
+        viewInput.classList.add('hidden');
+        viewList.classList.remove('hidden');
+        
+        // タブボタンのアクティブスタイル適用
+        btnInput.className = "flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 text-blue-700 hover:text-blue-900";
+        btnList.className = "flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 bg-white text-blue-600 shadow-sm";
+        
+        // 表示を更新
+        renderRecords();
+      }
+    }
+
+    // ----------------------------------------------------------------
+    // データ保存・読み込み
+    // ----------------------------------------------------------------
+    function getRecords() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    }
+
+    function saveMenu(event) {
+      event.preventDefault();
+
+      const date = document.getElementById('date').value;
+      const dinner = document.getElementById('dinner').value.trim();
+      const leftovers = document.getElementById('leftovers').value.trim();
+      const shoppingList = document.getElementById('shopping-list').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+
+      const newRecord = {
+        id: Date.now().toString(),
+        date,
+        dinner,
+        leftovers,
+        shoppingList,
+        notes
+      };
+
+      const records = getRecords();
+      records.push(newRecord);
+      
+      // ローカルストレージに保存
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+      // フォームリセット
+      document.getElementById('menu-form').reset();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('date').value = today;
+
+      // 一覧へ遷移
+      switchTab('list');
+    }
+
+    // ----------------------------------------------------------------
+    // レンダリングロジック
+    // ----------------------------------------------------------------
+    function renderRecords() {
+      const container = document.getElementById('records-container');
+      const emptyState = document.getElementById('empty-state');
+      const countBadge = document.getElementById('record-count');
+      
+      const records = getRecords();
+      
+      // 日付の降順（新しい順）にソート
+      records.sort((a, b) => new Date(b.date) - new Date(a.date));
+      
+      countBadge.innerText = `${records.length} 件の記録`;
+
+      if (records.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      container.innerHTML = records.map(record => {
+        // 各項目のHTML生成（入力されている場合のみ表示）
+        const dinnerHtml = record.dinner 
+          ? `<div class="bg-amber-50 border border-amber-100 rounded-xl p-4">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-100/50 px-2 py-0.5 rounded mb-2">
+                <i data-lucide="utensils" class="w-3.5 h-3.5"></i>夕食の献立
+              </span>
+              <p class="text-sm font-medium text-slate-800 leading-relaxed whitespace-pre-wrap">${escapeHtml(record.dinner)}</p>
+             </div>` 
+          : '';
+
+        const leftoversHtml = record.leftovers 
+          ? `<div class="bg-blue-100/50 border border-blue-200/50 rounded-xl p-4">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-blue-200/50 px-2 py-0.5 rounded mb-2">
+                <i data-lucide="package" class="w-3.5 h-3.5"></i>残っている食材
+              </span>
+              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(record.leftovers)}</p>
+             </div>` 
+          : '';
+
+        const shoppingHtml = record.shoppingList 
+          ? `<div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-indigo-100/50 px-2 py-0.5 rounded mb-2">
+                <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>買い物リスト
+              </span>
+              <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(record.shoppingList)}</p>
+             </div>` 
+          : '';
+
+        const notesHtml = record.notes 
+          ? `<div class="bg-slate-100 border border-slate-200 rounded-xl p-4">
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 bg-slate-200/60 px-2 py-0.5 rounded mb-2">
+                <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>メモ
+              </span>
+              <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">${escapeHtml(record.notes)}</p>
+             </div>` 
+          : '';
+
+        // 日付のフォーマット（YYYY年MM月DD日 曜日）
+        const formattedDate = formatDateJa(record.date);
+
+        return `
+          <div class="bg-blue-50 rounded-2xl border border-blue-200/60 shadow-sm overflow-hidden hover:shadow-md transition-shadow duration-200">
+            <!-- カードヘッダー -->
+            <div class="px-6 py-4 bg-blue-100/30 border-b border-blue-200/40 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4 text-blue-500"></i>
+                <span class="font-bold text-slate-800">${formattedDate}</span>
+              </div>
+              
+              <!-- アクションボタン（ダミー） -->
+              <div class="flex gap-2">
+                <button onclick="dummyEdit('${record.id}')" class="p-1.5 text-blue-400 hover:text-blue-600 hover:bg-blue-100/50 rounded-lg transition-colors" title="編集">
+                  <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </button>
+                <button onclick="dummyDelete('${record.id}')" class="p-1.5 text-blue-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="削除">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- カードボディ -->
+            <div class="p-6 space-y-4">
+              ${dinnerHtml}
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${leftoversHtml}
+                ${shoppingHtml}
+              </div>
+              ${notesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 新しく作成されたDOM要素のLucideアイコンをレンダリング
+      lucide.createIcons();
+    }
+
+    // ----------------------------------------------------------------
+    // ユーティリティ
+    // ----------------------------------------------------------------
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateJa(dateString) {
+      try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return dateString;
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const dayOfWeek = ['日', '月', '火', '水', '木', '金', '土'][date.getDay()];
+        return `${year}年${month}月${day}日 (${dayOfWeek})`;
+      } catch (e) {
+        return dateString;
+      }
+    }
+
+    // ----------------------------------------------------------------
+    // ダミー機能 (後で実装用)
+    // ----------------------------------------------------------------
+    function dummyEdit(id) {
+      console.log('編集ボタンが押されました。ID:', id);
+      alert(`[編集機能プレースホルダー] ID: ${id} の編集処理がコンソールに記録されました。`);
+    }
+
+    function dummyDelete(id) {
+      console.log('削除ボタンが押されました。ID:', id);
+      const confirmDelete = confirm('この記録を削除してもよろしいですか？（※デモ用のためコンソール出力のみ行われます）');
+      if (confirmDelete) {
+        console.log(`削除確定 ID: ${id}`);
+      }
+    }
+  </script>
+</body>
+</html>
